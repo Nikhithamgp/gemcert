@@ -12,6 +12,7 @@ import {
   type FieldErrors,
 } from "@/lib/validation/certificate";
 import { saveDraftAction, type FormState } from "./actions";
+import { PhotoCropper } from "./photo-cropper";
 
 type Values = Record<string, string>;
 
@@ -90,6 +91,16 @@ function ShowQrField({ value }: { value: string }) {
 }
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
+/** Largest original photo the crop window accepts (the cropped result is far smaller than the upload limit). */
+const MAX_ORIGINAL_MB = 40;
+
+/** Puts a file into a file input, so it is sent with the form like a picked file. */
+function setInputFile(input: HTMLInputElement | null, file: File | null) {
+  if (!input) return;
+  const dt = new DataTransfer();
+  if (file) dt.items.add(file);
+  input.files = dt.files;
+}
 
 export function CertificateForm({
   id,
@@ -106,6 +117,10 @@ export function CertificateForm({
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [preview, setPreview] = useState<string | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
+  /** The photo as picked, kept so it can be cropped again. */
+  const [original, setOriginal] = useState<File | null>(null);
+  /** Object URL of the photo open in the crop window, or null when it is closed. */
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // React resets the form (including the file input) after the action runs, so
@@ -114,12 +129,14 @@ export function CertificateForm({
   if (state !== seenState) {
     setSeenState(state);
     setPreview(null);
+    setOriginal(null);
   }
 
   const values: Values = state.values ?? initial ?? {};
   const errors: FieldErrors = { ...state.fieldErrors, ...clientErrors };
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
+  useEffect(() => () => void (cropSrc && URL.revokeObjectURL(cropSrc)), [cropSrc]);
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -131,13 +148,36 @@ export function CertificateForm({
       e.target.value = "";
       return;
     }
-    if (file.size > MAX_MB * 1024 * 1024) {
-      setClientErrors((c) => ({ ...c, image: [`Image is too large. Maximum size is ${MAX_MB} MB.`] }));
+    if (file.size > MAX_ORIGINAL_MB * 1024 * 1024) {
+      setClientErrors((c) => ({ ...c, image: [`Image is too large. Maximum size is ${MAX_ORIGINAL_MB} MB.`] }));
       e.target.value = "";
       return;
     }
     setRemoveImage(false);
+    setOriginal(file);
+    setCropSrc(URL.createObjectURL(file));
+  }
+
+  function onCropped(file: File) {
+    setInputFile(fileRef.current, file);
     setPreview(URL.createObjectURL(file));
+    setCropSrc(null);
+  }
+
+  function onUseFull() {
+    if (!original) return;
+    setInputFile(fileRef.current, original);
+    setPreview(URL.createObjectURL(original));
+    setCropSrc(null);
+  }
+
+  function onCropCancel() {
+    setCropSrc(null);
+    // Nothing chosen yet: drop the pick. Re-cropping an already chosen photo: keep that choice.
+    if (!preview) {
+      setOriginal(null);
+      setInputFile(fileRef.current, null);
+    }
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -311,9 +351,15 @@ export function CertificateForm({
               aria-describedby="image-hint"
             />
             <p id="image-hint" className="text-xs text-muted">
-              JPEG, PNG or WebP, up to {MAX_MB} MB. Photos are resized and location/EXIF data is removed. A photo is required to publish.
+              JPEG, PNG or WebP. After choosing, crop it so the gemstone fills the square (or use the full photo, up to {MAX_MB} MB).
+              Photos are resized and location/EXIF data is removed. A photo is required to publish.
             </p>
             <FieldError id="image-error" errors={errors.image} />
+            {original && preview && (
+              <button type="button" className="btn-secondary" onClick={() => setCropSrc(URL.createObjectURL(original))}>
+                Crop again
+              </button>
+            )}
             {state.error && !preview && (
               <p className="text-xs text-muted">If you had chosen a new photo, please select it again before saving.</p>
             )}
@@ -331,6 +377,17 @@ export function CertificateForm({
           </div>
         </div>
       </section>
+
+      {cropSrc && original && (
+        <PhotoCropper
+          src={cropSrc}
+          fileName={original.name}
+          allowFull={original.size <= MAX_MB * 1024 * 1024}
+          onCrop={onCropped}
+          onUseFull={onUseFull}
+          onCancel={onCropCancel}
+        />
+      )}
 
       <div className="flex flex-wrap gap-3">
         <button type="submit" className="btn-primary" disabled={pending}>
