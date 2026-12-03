@@ -12,7 +12,7 @@ export const CARD_COLORS = [
   { value: "brown", label: "Brown", bg: "#7a4a23", text: "#ffffff" },
   { value: "grey", label: "Grey / Ash", bg: "#6b7075", text: "#ffffff" },
   { value: "green", label: "Green", bg: "#1e7a46", text: "#ffffff" },
-  { value: "white", label: "White", bg: "#ffffff", text: "#1f1a0e", border: "#d9d4ca" },
+  { value: "white", label: "White", bg: "#ffffff", text: "#000000", border: "#d9d4ca" },
   { value: "pink", label: "Pink", bg: "#9e2a5b", text: "#ffffff" },
   { value: "red", label: "Red", bg: "#b71c1c", text: "#ffffff" },
 ] as const;

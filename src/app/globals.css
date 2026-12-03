@@ -98,6 +98,21 @@ body {
     break-after: auto;
     page-break-after: auto;
   }
+  /* A4 card sheet: one page per sheet; the cards on it must not break pages. */
+  .a4-sheet {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+  }
+  .a4-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .a4-sheet .print-sheet {
+    break-after: auto;
+    page-break-after: auto;
+    break-inside: avoid;
+  }
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

@@ -121,9 +121,10 @@ function cardPalette(cert: PrintableCertificate, lab: PublicLabInfo) {
     // Frame and identification panel: the card colour, or the shop colour when the card colour is light (white / yellow).
     frame: darkHeader ? theme.bg : lab.primaryColor,
     headerBg: theme.bg,
-    headerText: darkHeader ? lab.accentColor : theme.text,
-    headerSubText: darkHeader ? "#eadbb8" : theme.text,
-    headerStrong: darkHeader ? CARD_GROUND : theme.text,
+    // Header text: white on dark card colours; the dark text colour on light ones (white / yellow). Rules stay gold.
+    headerText: darkHeader ? "#ffffff" : theme.text,
+    headerSubText: darkHeader ? "#ffffff" : theme.text,
+    headerStrong: darkHeader ? "#ffffff" : theme.text,
   };
 }
 
