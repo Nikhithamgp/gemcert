@@ -6,7 +6,9 @@ services:
     runtime: node
     plan: free # change to "starter" (~$7/month) so the service never sleeps
     region: singapore # pick the region closest to your customers
-    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    # npm install, not npm ci: a lock file made on Windows omits Linux-only optional packages
+    # (e.g. @emnapi/*), which makes npm ci refuse to run on Render.
+    buildCommand: npm install --no-audit --no-fund && npx prisma migrate deploy && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
