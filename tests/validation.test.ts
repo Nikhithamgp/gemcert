@@ -66,6 +66,13 @@ describe("certificate draft validation", () => {
     expect(certificateDraftSchema.parse(valid).cardColor).toBeNull();
     expect(errorsFor({ ...valid, cardColor: "purple" }).cardColor).toBeDefined();
   });
+
+  it("parses the show-QR switch, defaulting to on", () => {
+    expect(certificateDraftSchema.parse(valid).showQr).toBe(true);
+    expect(certificateDraftSchema.parse({ ...valid, showQr: "" }).showQr).toBe(true);
+    expect(certificateDraftSchema.parse({ ...valid, showQr: "yes" }).showQr).toBe(true);
+    expect(certificateDraftSchema.parse({ ...valid, showQr: "no" }).showQr).toBe(false);
+  });
 });
 
 describe("lab settings validation", () => {

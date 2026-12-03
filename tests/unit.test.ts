@@ -101,6 +101,7 @@ describe("public certificate DTO", () => {
     imageObjectKey: "certificates/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg",
     printFormat: null,
     cardColor: "blue",
+    showQr: true,
     isDemo: false,
     issuedAt: new Date("2026-01-02T00:00:00Z"),
     verifyUrl: "https://verify.lab.com/v/GEM-2026-000001",

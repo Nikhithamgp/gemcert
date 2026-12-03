@@ -49,6 +49,7 @@ export const labSettingsSchema = z.object({
   accentColor: hexColour,
   signatoryName: optionalText(120),
   signatoryTitle: optionalText(120),
+  signatoryQualifications: optionalText(300),
   cardFooterText: optionalText(200),
   disclaimerText: optionalText(1000),
   cardWidthMm: mm("Card width", 50, 210),

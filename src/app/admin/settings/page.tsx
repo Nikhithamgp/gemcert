@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth/dal";
 import { env } from "@/lib/env";
 import { getLabSettings, publicLabInfo } from "@/lib/settings";
-import { uploadedLogoUrl } from "@/lib/certificates/printable";
+import { signatureUrl, uploadedLogoUrl } from "@/lib/certificates/printable";
 import { PageHeader } from "@/components/ui";
 import { SettingsForm } from "./settings-form";
 
@@ -24,6 +24,7 @@ export default async function SettingsPage() {
     accentColor: s.accentColor,
     signatoryName: s.signatoryName ?? "",
     signatoryTitle: s.signatoryTitle ?? "",
+    signatoryQualifications: s.signatoryQualifications ?? "",
     cardFooterText: s.cardFooterText ?? "",
     disclaimerText: s.disclaimerText ?? "",
     cardWidthMm: s.cardWidthMm.toString(),
@@ -45,7 +46,12 @@ export default async function SettingsPage() {
           View public site
         </Link>
       </PageHeader>
-      <SettingsForm values={values} logoUrl={uploadedLogoUrl(publicLabInfo(s))} envBaseUrl={env().PUBLIC_BASE_URL} />
+      <SettingsForm
+        values={values}
+        logoUrl={uploadedLogoUrl(publicLabInfo(s))}
+        signatureUrl={signatureUrl(publicLabInfo(s))}
+        envBaseUrl={env().PUBLIC_BASE_URL}
+      />
     </>
   );
 }

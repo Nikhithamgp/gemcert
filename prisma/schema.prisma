@@ -74,6 +74,10 @@ model LabSettings {
   accentColor        String      @default("#b08d57")
   signatoryName      String?
   signatoryTitle     String?
+  /// Qualifications printed under the signatory, one per line.
+  signatoryQualifications String?
+  /// Uploaded handwritten signature (PNG). Staff-only; printed on cards and reports.
+  signatureObjectKey String?
   cardFooterText     String?
   disclaimerText     String?
   cardWidthMm        Decimal     @default(85.6) @db.Decimal(6, 2)
@@ -115,6 +119,8 @@ model Certificate {
   printFormat     PrintFormat?
   /// Card header colour key (see src/lib/card-colors.ts). Null = shop default.
   cardColor       String?
+  /// Print the verification QR code on this certificate's card / report.
+  showQr          Boolean  @default(true)
   isDemo          Boolean  @default(false)
 
   issuedAt    DateTime?

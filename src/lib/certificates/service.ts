@@ -279,6 +279,7 @@ async function copyAsDraft(actor: Actor, id: string, mode: "duplicate" | "revisi
           internalNotes: source.internalNotes,
           printFormat: source.printFormat,
           cardColor: source.cardColor,
+          showQr: source.showQr,
           isDemo: source.isDemo,
           imageObjectKey,
           createdById: actor.id,

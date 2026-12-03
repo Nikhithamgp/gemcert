@@ -6,7 +6,17 @@ import { saveSettingsAction, type SettingsState } from "./actions";
 
 type Values = Record<string, string>;
 
-export function SettingsForm({ values, logoUrl, envBaseUrl }: { values: Values; logoUrl: string | null; envBaseUrl: string }) {
+export function SettingsForm({
+  values,
+  logoUrl,
+  signatureUrl,
+  envBaseUrl,
+}: {
+  values: Values;
+  logoUrl: string | null;
+  signatureUrl: string | null;
+  envBaseUrl: string;
+}) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettingsAction, {});
   const e = state.fieldErrors ?? {};
 
@@ -46,7 +56,7 @@ export function SettingsForm({ values, logoUrl, envBaseUrl }: { values: Values; 
         <h2 className="font-semibold">Laboratory identity</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {field("labName", "Laboratory name")}
-          {field("tagline", "Tagline", { placeholder: "e.g. Gemmological Testing Laboratory" })}
+          {field("tagline", "Tagline", { placeholder: "e.g. Gemological Testing Laboratory" })}
           {field("addressLine", "Address")}
           {field("phone", "Phone")}
           {field("email", "Email", { type: "email" })}
@@ -105,10 +115,57 @@ export function SettingsForm({ values, logoUrl, envBaseUrl }: { values: Values; 
             </select>
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field("signatoryName", "Authorised signatory name (optional)", { hint: "Shown with a blank signature line on A4 reports." })}
-          {field("signatoryTitle", "Signatory title (optional)")}
+      </section>
+
+      <section className="card space-y-4 p-6">
+        <div>
+          <h2 className="font-semibold">Signature</h2>
+          <p className="text-sm text-muted">Printed under the gem photo on cards and at the bottom of A4 reports.</p>
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("signatoryName", "Signatory name", { placeholder: "e.g. M. Avinash" })}
+          {field("signatoryTitle", "Title", { placeholder: "e.g. Gemologist" })}
+        </div>
+        <div>
+          <label htmlFor="signatoryQualifications" className="label">
+            Qualifications <span className="font-normal text-muted">(one per line)</span>
+          </label>
+          <textarea
+            id="signatoryQualifications"
+            name="signatoryQualifications"
+            rows={2}
+            defaultValue={values.signatoryQualifications ?? ""}
+            placeholder={"Diploma in Gemology\nDiploma in Diamond Grading"}
+            className="input"
+          />
+          <FieldError id="signatoryQualifications-error" errors={e.signatoryQualifications} />
+        </div>
+        <div>
+          <label htmlFor="signature" className="label">
+            Signature image
+          </label>
+          <div className="flex items-center gap-4">
+            {signatureUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={signatureUrl} alt="Current signature" className="h-16 w-auto rounded border border-border bg-white p-1" />
+            )}
+            <input id="signature" name="signature" type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" />
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            Sign in blue or black ink on plain white paper, photograph it and crop tightly around the signature. A PNG with a
+            transparent background looks best. Only staff can see this image.
+          </p>
+          <FieldError id="signature-error" errors={e.signature} />
+          {signatureUrl && (
+            <label className="mt-2 flex items-center gap-2 text-sm">
+              <input type="checkbox" name="removeSignature" /> Remove signature
+            </label>
+          )}
+        </div>
+      </section>
+
+      <section className="card space-y-4 p-6">
+        <h2 className="font-semibold">Card footer &amp; disclaimer</h2>
         {field("cardFooterText", "Card footer text (optional)")}
         <div>
           <label htmlFor="disclaimerText" className="label">

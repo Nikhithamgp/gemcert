@@ -66,6 +66,29 @@ function CardColorField({ value, error }: { value: string; error?: string[] }) {
     </div>
   );
 }
+function ShowQrField({ value }: { value: string }) {
+  const [on, setOn] = useState(value !== "no");
+  // Keep in sync when the server returns new values (e.g. after a failed save).
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    setOn(value !== "no");
+  }
+  return (
+    <div className="sm:col-span-2">
+      {/* Checkboxes send nothing when unticked, so the real value travels in a hidden field. */}
+      <input type="hidden" name="showQr" value={on ? "yes" : "no"} />
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} aria-describedby="showQr-hint" />
+        Print QR code on this certificate
+      </label>
+      <p id="showQr-hint" className="mt-1 text-xs text-muted">
+        Untick for gems that should not carry a QR code. The certificate can still be verified by its number.
+      </p>
+    </div>
+  );
+}
+
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
 export function CertificateForm({
@@ -257,6 +280,7 @@ export function CertificateForm({
             </select>
           </div>
           <CardColorField value={values.cardColor ?? ""} error={errors.cardColor} />
+          <ShowQrField value={values.showQr ?? ""} />
         </div>
       </section>
 

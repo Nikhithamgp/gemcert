@@ -81,6 +81,11 @@ export const certificateDraftSchema = z.object({
     .enum([...CARD_COLOR_VALUES, ""], { error: "Please choose a card colour from the list" })
     .optional()
     .transform((v) => (v === "" || v === undefined ? null : v)),
+  /** "yes" / "no". Anything missing means yes, so older drafts keep their QR. */
+  showQr: z
+    .enum(["yes", "no", ""])
+    .optional()
+    .transform((v) => v !== "no"),
 });
 
 export type CertificateDraftInput = z.input<typeof certificateDraftSchema>;

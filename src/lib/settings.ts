@@ -51,6 +51,9 @@ export function publicLabInfo(s: LabSettingsRecord) {
     accentColor: s.accentColor,
     signatoryName: s.signatoryName,
     signatoryTitle: s.signatoryTitle,
+    signatoryQualifications: s.signatoryQualifications,
+    /** Only whether one exists; the image itself is served to staff only. */
+    hasSignature: Boolean(s.signatureObjectKey),
     cardFooterText: s.cardFooterText,
     disclaimerText: s.disclaimerText,
   };

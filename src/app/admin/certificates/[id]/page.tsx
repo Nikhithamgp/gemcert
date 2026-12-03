@@ -154,14 +154,18 @@ export default async function CertificatePage({
                   {cert.verifyUrl}
                 </a>
               </p>
-              <div className="flex gap-2">
-                <a href={`/api/admin/certificates/${cert.id}/qr?format=png`} className="btn-secondary px-3 py-1">
-                  QR PNG
-                </a>
-                <a href={`/api/admin/certificates/${cert.id}/qr?format=svg`} className="btn-secondary px-3 py-1">
-                  QR SVG
-                </a>
-              </div>
+              {cert.showQr ? (
+                <div className="flex gap-2">
+                  <a href={`/api/admin/certificates/${cert.id}/qr?format=png`} className="btn-secondary px-3 py-1">
+                    QR PNG
+                  </a>
+                  <a href={`/api/admin/certificates/${cert.id}/qr?format=svg`} className="btn-secondary px-3 py-1">
+                    QR SVG
+                  </a>
+                </div>
+              ) : (
+                <p className="text-muted">QR code is switched off for this certificate. It can still be verified by number.</p>
+              )}
             </section>
           )}
 
@@ -176,6 +180,8 @@ export default async function CertificatePage({
               <dd>{formatDate(cert.issuedAt, true)}</dd>
               <dt className="text-muted">Print format</dt>
               <dd>{cert.printFormat ?? `Lab default (${settings.defaultPrintFormat})`}</dd>
+              <dt className="text-muted">QR code</dt>
+              <dd>{cert.showQr ? "Printed" : "Not printed"}</dd>
             </dl>
             {cert.revisions.length > 0 && (
               <>

@@ -24,6 +24,7 @@ export type CertificateRow = {
   imageObjectKey: string | null;
   printFormat: PrintFormat | null;
   cardColor: string | null;
+  showQr: boolean;
   isDemo: boolean;
   issuedAt: Date | null;
   verifyUrl: string | null;
@@ -59,6 +60,7 @@ export function certificateSnapshot(c: CertificateRow) {
     internalNotes: c.internalNotes,
     printFormat: c.printFormat,
     cardColor: c.cardColor,
+    showQr: c.showQr ? "yes" : "no",
     imageObjectKey: c.imageObjectKey,
   };
 }
