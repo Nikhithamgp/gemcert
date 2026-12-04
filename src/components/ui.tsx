@@ -73,6 +73,6 @@ export function formatDate(d: Date | string | null | undefined, withTime = false
     month: "short",
     year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
-    timeZone: "UTC",
-  }) + (withTime ? " UTC" : "");
+    timeZone: "Asia/Kolkata",
+  }) + (withTime ? " IST" : "");
 }

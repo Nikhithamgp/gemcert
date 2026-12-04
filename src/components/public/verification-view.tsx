@@ -12,7 +12,7 @@ import { LookupForm } from "./lookup-form";
  */
 
 const fmt = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "—";
+  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : "—";
 
 function StatusBanner({ cert, lab }: { cert: PublicCertificate; lab: PublicLabInfo }) {
   if (cert.status === "VERIFIED") {

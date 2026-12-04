@@ -95,7 +95,7 @@ function Signature({ lab, className = "" }: { lab: PublicLabInfo; className?: st
 }
 
 const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }) : "—";
+  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—";
 
 // ---------------------------------------------------------------------------
 // Card (front + back). Everything is sized in em, and the card's font size is
@@ -115,6 +115,8 @@ const LABEL_TEXT = "#000000";
 const ROW_LINE_HEIGHT = 1.3;
 /** Card height (em) left for the property rows once the headings and identification are placed. */
 const ROWS_SPACE_EM = 10.85;
+/** Row label (from cardSections) whose value is printed larger. */
+const CARAT_LABEL = "Carat Weight";
 /** Condensed bold serif for the title and section headings (reference card style). */
 const CONDENSED = { fontFamily: "var(--font-card-display)", fontVariationSettings: "'wdth' 75" } as const;
 /** QR size in em (≈ 16mm on a 54mm card, quiet zone included; modules ≈ 0.43mm). Smaller prints blurry. */
@@ -161,7 +163,10 @@ function RowTable({ rows, rowEm }: { rows: [string, string][]; rowEm: number }) 
             <td className="w-0 pr-[0.45em] align-top" style={{ color: LABEL_TEXT }}>
               :
             </td>
-            <td className="align-top font-bold">{value}</td>
+            <td className="align-top font-bold">
+              {/* Carat weight is the headline figure: larger, with tight leading so the row barely grows. */}
+              {label === CARAT_LABEL ? <span style={{ fontSize: "1.4em", lineHeight: 0.95 }}>{value}</span> : value}
+            </td>
           </tr>
         ))}
       </tbody>
