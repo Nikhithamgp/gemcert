@@ -4,8 +4,9 @@ import QRCode from "qrcode";
 // printed card while tolerating minor smudges. margin 4 = the standard quiet zone.
 const OPTIONS = { errorCorrectionLevel: "M", margin: 4 } as const;
 
-export function qrSvg(url: string, colour = "#000000"): Promise<string> {
-  return QRCode.toString(url, { ...OPTIONS, type: "svg", color: { dark: colour, light: "#ffffff" } });
+/** `margin` = quiet zone in modules. Cards use 2 (they sit on a plain light background) for bigger modules. */
+export function qrSvg(url: string, colour = "#000000", margin: number = OPTIONS.margin): Promise<string> {
+  return QRCode.toString(url, { ...OPTIONS, margin, type: "svg", color: { dark: colour, light: "#ffffff" } });
 }
 
 export function qrPngBuffer(url: string, width = 600): Promise<Buffer> {

@@ -56,7 +56,7 @@ export async function toPrintable(c: CertificateRow & { updatedAt: Date }): Prom
     issuedAt: c.issuedAt?.toISOString() ?? null,
     verifyUrl: c.verifyUrl,
     showQr: c.showQr,
-    qrSvg: c.showQr && c.verifyUrl ? await qrSvg(c.verifyUrl) : null,
+    qrSvg: c.showQr && c.verifyUrl ? await qrSvg(c.verifyUrl, "#000000", 2) : null,
     isDemo: c.isDemo,
     cardColor: c.cardColor,
   };
