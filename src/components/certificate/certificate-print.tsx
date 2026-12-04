@@ -101,7 +101,7 @@ const fmtDate = (iso: string | null) =>
 // Card (front + back). Everything is sized in em, and the card's font size is
 // derived from its height, so any configured card size keeps its proportions.
 // Front layout: "Temple Black & Gold" design (frame + header in the card colour,
-// gold accents, cream ground, square photo and large QR on the right, identification + signature bottom-left).
+// gold accents, cream ground, right column: square photo, stone name under it, large QR; signature on the back).
 
 /** Subtitle printed under the lab name on the card header. */
 const CARD_SUBTITLE = "Gemstone Identification & Testing Laboratory";
@@ -113,12 +113,21 @@ const GOLD_TEXT = "#6b4f14";
 const LABEL_TEXT = "#000000";
 /** Line spacing of the property rows. Higher = airier rows (rows then shrink a little to fit). */
 const ROW_LINE_HEIGHT = 1.3;
-/** Card height (em) left for the property rows once the headings and identification are placed. */
-const ROWS_SPACE_EM = 10.85;
-/** Row label (from cardSections) whose value is printed larger. */
+/** Card height (em) left for the property rows once the section headings are placed. */
+const ROWS_SPACE_EM = 12.6;
+/** Largest size (em) of the property rows; fewer rows grow up to this. */
+const ROW_MAX_EM = 1.3;
+/** Row label (from cardSections) whose value is printed larger and in red. */
 const CARAT_LABEL = "Carat Weight";
+/** Red of the carat weight value: deep enough to print clearly. */
+const CARAT_RED = "#c00000";
 /** Condensed bold serif for the title and section headings (reference card style). */
 const CONDENSED = { fontFamily: "var(--font-card-display)", fontVariationSettings: "'wdth' 75" } as const;
+/** Width (em) of the right column: photo, stone name, QR. */
+const SIDE_EM = 11;
+/** Identification text size range (em): long stone names shrink, then wrap. */
+const ID_MAX_EM = 1.6;
+const ID_MIN_EM = 1.3;
 /** QR size in em (≈ 16mm on a 54mm card, quiet zone included; modules ≈ 0.43mm). Smaller prints blurry. */
 const QR_EM = 6.4;
 
@@ -165,7 +174,7 @@ function RowTable({ rows, rowEm }: { rows: [string, string][]; rowEm: number }) 
             </td>
             <td className="align-top font-bold">
               {/* Carat weight is the headline figure: larger, with tight leading so the row barely grows. */}
-              {label === CARAT_LABEL ? <span style={{ fontSize: "1.4em", lineHeight: 0.95 }}>{value}</span> : value}
+              {label === CARAT_LABEL ? <span style={{ fontSize: "1.4em", lineHeight: 0.95, color: CARAT_RED }}>{value}</span> : value}
             </td>
           </tr>
         ))}
@@ -200,10 +209,12 @@ export function CardFront({ cert, lab, logoUrl, widthMm, heightMm }: Props & { w
   const { report, tests } = cert.cardSections;
   const rowCount = report.length + tests.length;
   // Shrink the rows a little when many fields are filled in, so everything fits.
-  // Rows fill the space available at the chosen line spacing, up to 1.2em (≈ 3mm; ≈ 2.9mm with 7 rows).
-  const rowEm = Math.min(1.2, ROWS_SPACE_EM / (ROW_LINE_HEIGHT * Math.max(rowCount, 1)));
+  // Rows fill the space available at the chosen line spacing, up to ROW_MAX_EM.
+  const rowEm = Math.min(ROW_MAX_EM, ROWS_SPACE_EM / (ROW_LINE_HEIGHT * Math.max(rowCount, 1)));
   // Keep the lab name on one line: longer names get a smaller size (≈ 0.52em per condensed capital).
   const titleEm = Math.min(1.9, 35 / Math.max(lab.labName.length, 1));
+  // Fit the stone name on one line where possible (≈ 0.46em per bold serif character, with margin), else wrap at the minimum size.
+  const idEm = Math.max(ID_MIN_EM, Math.min(ID_MAX_EM, (SIDE_EM - 0.4) / (0.46 * Math.max(cert.specimenName.length, 1))));
   return (
     <div
       className={`print-sheet relative flex flex-col overflow-hidden shadow-md ${cardDisplayFont.variable} ${cardBodyFont.variable}`}
@@ -248,8 +259,8 @@ export function CardFront({ cert, lab, logoUrl, widthMm, heightMm }: Props & { w
       <div className="h-[0.12em] shrink-0" style={{ background: p.gold }} />
 
       <div className="flex min-h-0 flex-1 gap-[0.75em] pt-[0.32em] pr-[0.9em] pb-[0.32em] pl-[0.95em]">
-        {/* Left: properties, then the identification line. (The signatory block is on the back.) */}
-        <div className="flex min-w-0 flex-1 flex-col gap-[0.16em]">
+        {/* Left: properties. (Identification is under the photo; the signatory block is on the back.) */}
+        <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex min-h-0 flex-1 flex-col gap-[0.08em]">
             {report.length > 0 && (
               <>
@@ -264,28 +275,27 @@ export function CardFront({ cert, lab, logoUrl, widthMm, heightMm }: Props & { w
               </div>
             )}
           </div>
-          <div className="flex shrink-0 items-baseline gap-[0.35em] pb-[0.2em]" style={{ borderTop: `0.06em solid ${p.gold}`, paddingTop: "0.15em" }}>
-            <span className="shrink-0 text-[0.85em] font-extrabold tracking-[0.04em]" style={{ ...CONDENSED, color: GOLD_TEXT }}>
-              IDENTIFICATION
-            </span>
-            <span className="shrink-0 text-[1.2em] font-bold">:</span>
-            <span className="min-w-0 text-[1.5em] leading-[1.1] font-bold" style={{ color: "#000000", overflowWrap: "anywhere" }}>
-              {cert.specimenName}
-            </span>
-          </div>
         </div>
 
-        {/* Right: square photo on top, large QR below */}
-        <div className="flex w-[6.6em] shrink-0 flex-col items-center justify-between gap-[0.3em]">
-          <div
-            className="box-border flex aspect-square w-full items-center justify-center overflow-hidden bg-white"
-            style={{ border: `0.08em solid ${p.gold}` }}
-          >
-            {cert.imageUrl ? (
-              <img src={cert.imageUrl} alt={cert.specimenName} className="h-full w-full object-contain" />
-            ) : (
-              <span className="text-[0.55em] text-gray-400">No photo</span>
-            )}
+        {/* Right: square photo, stone name under it, large QR at the bottom.
+            The photo takes whatever height is left, so a two-line stone name makes it a little smaller. */}
+        <div className="flex shrink-0 flex-col items-center gap-[0.25em]" style={{ width: `${SIDE_EM}em` }}>
+          <div className="flex min-h-0 w-full flex-1 items-start justify-center">
+            <div
+              className="box-border flex aspect-square h-full max-w-full items-center justify-center overflow-hidden bg-white"
+              style={{ border: `0.08em solid ${p.gold}` }}
+            >
+              {cert.imageUrl ? (
+                <img src={cert.imageUrl} alt={cert.specimenName} className="h-full w-full object-contain" />
+              ) : (
+                <span className="text-[0.55em] text-gray-400">No photo</span>
+              )}
+            </div>
+          </div>
+          <div className="flex w-full shrink-0 flex-col items-center text-center">
+            <div className="w-full leading-[1.05] font-bold" style={{ fontSize: `${idEm}em`, color: "#000000", overflowWrap: "anywhere" }}>
+              {cert.specimenName}
+            </div>
           </div>
           {cert.showQr && (
             <div className="flex flex-col items-center gap-[0.05em]">
@@ -329,10 +339,10 @@ export function CardBack({ cert, lab, widthMm, heightMm }: Props & { widthMm: nu
         className="flex items-center justify-between gap-[0.5em] px-[0.8em] py-[0.35em]"
         style={{ background: p.headerBg, color: p.headerText, borderBottom: `0.12em solid ${p.gold}` }}
       >
-        <span className="text-[0.85em] font-bold tracking-[0.06em] uppercase" style={{ color: p.headerStrong }}>
+        <span className="text-[1.15em] font-bold tracking-[0.06em] uppercase" style={{ color: p.headerStrong }}>
           Report No.
         </span>
-        <span className="text-[1.05em] font-bold" style={{ ...CONDENSED, color: p.headerStrong }}>
+        <span className="text-[1.6em] leading-[1.1] font-bold" style={{ ...CONDENSED, color: p.headerStrong }}>
           {cert.certificateNumber ?? "— draft —"}
         </span>
       </div>
