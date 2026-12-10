@@ -5,16 +5,21 @@
  *
  * To tweak a shade, change `bg` here. `text` is the header text colour that stays
  * readable on that background.
+ *
+ * Printers (inkjet especially) lay down more ink than the screen shows, so colours
+ * print noticeably darker. Blue, brown, green, pink and red are therefore set a few
+ * steps lighter and brighter than they should look in print; they still keep white
+ * text at about 4:1 contrast or better. Don't darken them back to "look right" on screen.
  */
 export const CARD_COLORS = [
   { value: "yellow", label: "Yellow", bg: "#e8b400", text: "#1f1a0e" },
-  { value: "blue", label: "Blue", bg: "#1f4e9e", text: "#ffffff" },
-  { value: "brown", label: "Brown", bg: "#7a4a23", text: "#ffffff" },
+  { value: "blue", label: "Blue", bg: "#2f6cc9", text: "#ffffff" },
+  { value: "brown", label: "Brown", bg: "#a5693a", text: "#ffffff" },
   { value: "grey", label: "Grey / Ash", bg: "#6b7075", text: "#ffffff" },
-  { value: "green", label: "Green", bg: "#1e7a46", text: "#ffffff" },
+  { value: "green", label: "Green", bg: "#279455", text: "#ffffff" },
   { value: "white", label: "White", bg: "#ffffff", text: "#000000", border: "#d9d4ca" },
-  { value: "pink", label: "Pink", bg: "#9e2a5b", text: "#ffffff" },
-  { value: "red", label: "Red", bg: "#b71c1c", text: "#ffffff" },
+  { value: "pink", label: "Pink", bg: "#d23c7c", text: "#ffffff" },
+  { value: "red", label: "Red", bg: "#d32f2f", text: "#ffffff" },
 ] as const;
 
 export type CardColorValue = (typeof CARD_COLORS)[number]["value"];
