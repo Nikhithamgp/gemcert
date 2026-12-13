@@ -45,7 +45,7 @@ export default async function Image() {
           <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.1 }}>{SHOP.shortName}</div>
           <div style={{ fontSize: 44, color: "#e8c77a" }}>{SHOP.tagline}</div>
           <div style={{ fontSize: 30, marginTop: 12 }}>Navaratna · Pearls · Gold · Rudraksha</div>
-          <div style={{ fontSize: 30 }}>Warangal, Telangana · {SHOP.phoneDisplay}</div>
+          <div style={{ fontSize: 30 }}>{`Warangal, Telangana · ${SHOP.phoneDisplay}`}</div>
         </div>
       </div>
     ),
