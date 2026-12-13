@@ -5,6 +5,7 @@ import { CATEGORIES, NAVARATNA, SHOP, mapsEmbed, mapsLink, whatsappLink } from "
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
 import { CategoryIconView, ChatIcon, GemIcon, PearlsIcon, RingIcon, ShieldCheckIcon } from "@/components/site/icons";
 import { LookupForm } from "@/components/public/lookup-form";
+import { jsonLdString, localBusinessJsonLd } from "@/lib/seo";
 
 const TRUST = [
   {
@@ -22,12 +23,15 @@ const TRUST = [
   { title: "Exchange policy", body: SHOP.exchangePolicy },
 ];
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function HomePage() {
   const settings = await getLabSettings();
   const example = `${settings.certificatePrefix}-${new Date().getFullYear()}-000123`;
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(localBusinessJsonLd()) }} />
       <SiteHeader />
 
       <main className="flex-1">

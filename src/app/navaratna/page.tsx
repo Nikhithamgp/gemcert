@@ -6,6 +6,7 @@ import { ChatIcon, GemIcon } from "@/components/site/icons";
 export const metadata = {
   title: "Navaratna",
   description: "The nine sacred Navaratna stones: ruby, pearl, red coral, emerald, yellow sapphire, diamond, blue sapphire, hessonite and cat's eye.",
+  alternates: { canonical: "/navaratna" },
 };
 
 export default function NavaratnaPage() {
