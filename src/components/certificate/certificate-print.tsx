@@ -94,9 +94,6 @@ function Signature({ lab, className = "" }: { lab: PublicLabInfo; className?: st
   );
 }
 
-const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—";
-
 // ---------------------------------------------------------------------------
 // Card (front + back). Everything is sized in em, and the card's font size is
 // derived from its height, so any configured card size keeps its proportions.
@@ -418,7 +415,6 @@ export function A4Certificate({ cert, lab, logoUrl }: Props) {
         <div className="text-right">
           <div className="text-[9pt] text-gray-500">Certificate No.</div>
           <div className="font-mono text-[14pt] font-bold">{cert.certificateNumber ?? "— draft —"}</div>
-          <div className="text-[9pt] text-gray-600">Issued {fmtDate(cert.issuedAt)}</div>
         </div>
       </div>
 

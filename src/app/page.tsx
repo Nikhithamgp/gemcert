@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getLabSettings } from "@/lib/settings";
 import { CATEGORIES, NAVARATNA, SHOP, mapsEmbed, mapsLink, whatsappLink } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
-import { CategoryIconView, ChatIcon, GemIcon, PearlsIcon, RingIcon, ShieldCheckIcon } from "@/components/site/icons";
+import { CategoryIconView, ChatIcon, GemIcon, ShieldCheckIcon } from "@/components/site/icons";
 import { LookupForm } from "@/components/public/lookup-form";
 import { jsonLdString, localBusinessJsonLd } from "@/lib/seo";
 
@@ -100,8 +100,17 @@ export default async function HomePage() {
                   "group flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-6 transition-shadow hover:shadow-md";
                 const body = (
                   <>
-                    <span className="flex h-[170px] items-center justify-center rounded bg-sand">
-                      <CategoryIconView icon={c.icon} />
+                    <span className="flex h-[170px] items-center justify-center overflow-hidden rounded bg-sand">
+                      {c.image ? (
+                        <img
+                          src={c.image}
+                          alt={c.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <CategoryIconView icon={c.icon} />
+                      )}
                     </span>
                     <h3 className="font-display mt-2.5 text-[28px] text-brand-deep">{c.name}</h3>
                     <p className="text-[15px] leading-relaxed text-muted">{c.blurb}</p>
@@ -131,42 +140,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Pearls & Gold */}
-        <section id="pearls-gold" className="scroll-mt-6 px-4 pb-24 sm:px-6">
-          <div className="mx-auto grid max-w-6xl grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-6">
-            <div className="flex flex-wrap items-center gap-7 rounded-lg bg-brand-deep p-8 text-on-dark sm:p-10">
-              <div className="min-w-0 flex-[1_1_240px]">
-                <p className="eyebrow text-gold-light">Pearls</p>
-                <h3 className="font-display mt-2.5 mb-3 text-[34px] leading-tight">Moon&apos;s gem, chosen by lustre</h3>
-                <p className="mb-5 text-[15px] leading-relaxed text-on-dark-muted">
-                  Basra, South Sea and freshwater pearls. We tell you whether each pearl is natural or cultured.
-                </p>
-                <a href={whatsappLink("Hello, I am interested in pearls.")} className="text-[15px] font-bold text-gold-light">
-                  Enquire about pearls →
-                </a>
-              </div>
-              <span className="flex h-[170px] flex-[0_1_200px] items-center justify-center rounded-md bg-white/5">
-                <PearlsIcon large />
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-7 rounded-lg bg-sand p-8 sm:p-10">
-              <div className="min-w-0 flex-[1_1_240px]">
-                <p className="eyebrow">Gold jewellery</p>
-                <h3 className="font-display mt-2.5 mb-3 text-[34px] leading-tight text-brand-deep">Your stone, set in gold</h3>
-                <p className="mb-5 text-[15px] leading-relaxed text-muted">
-                  Rings, pendants and lockets in hallmarked gold. Bring your own stone, or choose one from us.
-                </p>
-                <a href={whatsappLink("Hello, I am interested in gold jewellery.")} className="text-[15px] font-bold text-brand">
-                  Enquire about jewellery →
-                </a>
-              </div>
-              <span className="flex h-[170px] flex-[0_1_200px] items-center justify-center rounded-md bg-white/60">
-                <RingIcon className="h-24 w-26" />
-              </span>
-            </div>
-          </div>
-        </section>
-
         {/* Navaratna */}
         <section id="navaratna" className="scroll-mt-6 bg-sand px-4 py-22 sm:px-6">
           <div className="mx-auto max-w-6xl">
@@ -192,7 +165,11 @@ export default async function HomePage() {
                   key={s.name}
                   className="flex flex-col items-center gap-1.5 rounded-md border border-[#e5d9c4] bg-[#fffdf8] px-2.5 py-5 text-center"
                 >
-                  <GemIcon color={s.color} edge={s.edge} className="h-9 w-10" />
+                  {s.image ? (
+                    <img src={s.image} alt={s.name} loading="lazy" className="h-18 w-18 rounded-md object-cover" />
+                  ) : (
+                    <GemIcon color={s.color} edge={s.edge} className="h-9 w-10" />
+                  )}
                   <span className="mt-1.5 text-[15px] font-bold text-brand-deep">{s.name}</span>
                   <span className="text-[13px] text-muted">{s.graha}</span>
                 </li>

@@ -11,11 +11,11 @@ export function GemIcon({ color, edge, className }: { color: string; edge?: stri
   );
 }
 
-function Pearl({ className }: { className?: string }) {
+export function Pearl({ className, color = "#F7F1E6", edge = "#CDBBA2" }: { className?: string; color?: string; edge?: string }) {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className={className}>
-      <circle cx="20" cy="20" r="17" fill="#F7F1E6" stroke="#CDBBA2" strokeWidth="1.4" />
-      <circle cx="14" cy="13" r="5" fill="#FFFFFF" />
+      <circle cx="20" cy="20" r="17" fill={color} stroke={edge} strokeWidth="1.4" />
+      <circle cx="14" cy="13" r="5" fill="#FFFFFF" fillOpacity="0.85" />
     </svg>
   );
 }

@@ -21,8 +21,8 @@ export function Brand({ onDark = false, compact = false }: { onDark?: boolean; c
 
 const NAV = [
   { href: "/#collection", label: "Collection" },
-  { href: "/#pearls-gold", label: "Pearls" },
-  { href: "/#pearls-gold", label: "Gold Jewellery" },
+  { href: "/pearls", label: "Pearls" },
+  { href: "/#collection", label: "Gold Jewellery" },
   { href: "/navaratna", label: "Navaratna" },
   { href: "/#visit", label: "Visit Us" },
 ];

@@ -104,7 +104,6 @@ export function VerificationView({ cert, lab, example }: { cert: PublicCertifica
               {cert.certificateNumber}
             </p>
             <h1 className="font-display mt-5 text-4xl leading-tight text-brand-deep sm:text-[42px]">{cert.specimenName}</h1>
-            <p className="mt-1 text-[15px] text-muted">Issued {fmt(cert.issuedAt)}</p>
 
             <dl className="mt-6 grid grid-cols-[minmax(120px,1fr)_1.4fr] border-t border-[#ede3d3] text-[15px]">
               {rows
