@@ -22,6 +22,7 @@ export function Brand({ onDark = false, compact = false }: { onDark?: boolean; c
 const NAV = [
   { href: "/#collection", label: "Collection" },
   { href: "/pearls", label: "Pearls" },
+  { href: "/beads", label: "Beads" },
   { href: "/#collection", label: "Gold Jewellery" },
   { href: "/navaratna", label: "Navaratna" },
   { href: "/#visit", label: "Visit Us" },
@@ -96,7 +97,7 @@ export function SiteFooter() {
       <div className="mx-auto mt-8 flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-[13px]">
         {SHOP.gstin ? <span>GSTIN: {SHOP.gstin}</span> : <span />}
         <span>
-          © {new Date().getFullYear()} {SHOP.name}
+          © {new Date().getFullYear()} {SHOP.name}. All Rights Reserved.
         </span>
       </div>
     </footer>
