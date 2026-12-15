@@ -44,7 +44,7 @@ export function SiteHeader() {
           </span>
         </div>
       </div>
-      <header className="border-b border-border bg-background">
+      <header className="z-40 border-b border-border bg-background md:sticky md:top-0 md:shadow-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
           <Brand />
           <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px]">

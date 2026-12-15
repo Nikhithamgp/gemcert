@@ -104,14 +104,14 @@ function CatalogueCard({
   const details = [item.size, item.shape, item.form].filter(Boolean).join(" · ");
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
-      <div className="relative">
+    <li className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-md">
+      <div className="relative overflow-hidden">
         {images.length > 0 ? (
           <img
             src={images[photo]}
             alt={images.length > 1 ? `${item.name}, photo ${photo + 1} of ${images.length}` : item.name}
             loading={eager ? "eager" : "lazy"}
-            className="aspect-[3/4] w-full bg-sand object-cover"
+            className="aspect-[3/4] w-full bg-sand object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex aspect-[3/4] w-full items-center justify-center bg-sand">

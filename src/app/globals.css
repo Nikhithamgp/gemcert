@@ -40,6 +40,18 @@
   --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
 }
 
+/* Keep #anchor targets clear of the sticky header (one nav row from xl, two below). */
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: 12rem;
+  }
+}
+@media (min-width: 80rem) {
+  html {
+    scroll-padding-top: 8.5rem;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
