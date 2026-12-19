@@ -73,6 +73,8 @@ export function PhotoCropper({
   onCrop,
   onUseFull,
   onCancel,
+  aspect = 1,
+  hint = "Drag to move, zoom in so the gemstone fills the square. This is how it will sit in the card's photo box.",
 }: {
   src: string;
   fileName: string;
@@ -81,6 +83,9 @@ export function PhotoCropper({
   onCrop: (file: File) => void;
   onUseFull: () => void;
   onCancel: () => void;
+  /** Width ÷ height of the crop frame (1 = square card photo, 3/4 = catalogue item, 3/2 = category cover). */
+  aspect?: number;
+  hint?: string;
 }) {
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -119,7 +124,7 @@ export function PhotoCropper({
           <h2 id="crop-title" className="font-semibold">
             Crop photo
           </h2>
-          <p className="text-sm text-muted">Drag to move, zoom in so the gemstone fills the square. This is how it will sit in the card&apos;s photo box.</p>
+          <p className="text-sm text-muted">{hint}</p>
         </div>
 
         <div className="relative h-80 w-full overflow-hidden rounded-md bg-gray-900">
@@ -128,7 +133,7 @@ export function PhotoCropper({
             crop={crop}
             zoom={zoom}
             rotation={rotation}
-            aspect={1}
+            aspect={aspect}
             minZoom={1}
             maxZoom={6}
             zoomSpeed={0.3}

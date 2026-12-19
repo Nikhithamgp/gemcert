@@ -59,31 +59,31 @@ model Session {
 
 /// Singleton row (id = 1) holding laboratory branding and configuration.
 model LabSettings {
-  id                 Int         @id @default(1)
-  labName            String      @default("Your Gemmological Laboratory")
-  tagline            String?
-  logoObjectKey      String?
-  addressLine        String?
-  phone              String?
-  email              String?
-  website            String?
+  id                      Int         @id @default(1)
+  labName                 String      @default("Your Gemmological Laboratory")
+  tagline                 String?
+  logoObjectKey           String?
+  addressLine             String?
+  phone                   String?
+  email                   String?
+  website                 String?
   /// Absolute base URL encoded into QR codes, e.g. https://verify.example.com
-  publicBaseUrl      String?
-  certificatePrefix  String      @default("GEM")
-  primaryColor       String      @default("#1e3a5f")
-  accentColor        String      @default("#b08d57")
-  signatoryName      String?
-  signatoryTitle     String?
+  publicBaseUrl           String?
+  certificatePrefix       String      @default("GEM")
+  primaryColor            String      @default("#1e3a5f")
+  accentColor             String      @default("#b08d57")
+  signatoryName           String?
+  signatoryTitle          String?
   /// Qualifications printed under the signatory, one per line.
   signatoryQualifications String?
   /// Uploaded handwritten signature (PNG). Staff-only; printed on cards and reports.
-  signatureObjectKey String?
-  cardFooterText     String?
-  disclaimerText     String?
-  cardWidthMm        Decimal     @default(85.6) @db.Decimal(6, 2)
-  cardHeightMm       Decimal     @default(54) @db.Decimal(6, 2)
-  defaultPrintFormat PrintFormat @default(CARD)
-  updatedAt          DateTime    @updatedAt
+  signatureObjectKey      String?
+  cardFooterText          String?
+  disclaimerText          String?
+  cardWidthMm             Decimal     @default(85.6) @db.Decimal(6, 2)
+  cardHeightMm            Decimal     @default(54) @db.Decimal(6, 2)
+  defaultPrintFormat      PrintFormat @default(CARD)
+  updatedAt               DateTime    @updatedAt
 }
 
 /// Monotonic counters for certificate numbers. Never decremented, so numbers are never recycled.
@@ -100,15 +100,15 @@ model Certificate {
   status            CertificateStatus @default(DRAFT)
 
   specimenName    String
-  weightCt        Decimal  @db.Decimal(10, 3)
+  weightCt        Decimal      @db.Decimal(10, 3)
   colour          String?
   shapeCut        String?
   hardness        String?
   specificGravity String?
   refractiveIndex String?
-  lengthMm        Decimal? @db.Decimal(8, 2)
-  widthMm         Decimal? @db.Decimal(8, 2)
-  depthMm         Decimal? @db.Decimal(8, 2)
+  lengthMm        Decimal?     @db.Decimal(8, 2)
+  widthMm         Decimal?     @db.Decimal(8, 2)
+  depthMm         Decimal?     @db.Decimal(8, 2)
   origin          String?
   treatment       String?
   /// Public comments / identification notes (printed and shown on verify page).
@@ -120,14 +120,14 @@ model Certificate {
   /// Card header colour key (see src/lib/card-colors.ts). Null = shop default.
   cardColor       String?
   /// Print the verification QR code on this certificate's card / report.
-  showQr          Boolean  @default(true)
-  isDemo          Boolean  @default(false)
+  showQr          Boolean      @default(true)
+  isDemo          Boolean      @default(false)
 
-  issuedAt    DateTime?
+  issuedAt   DateTime?
   /// Absolute verification URL frozen at publish time so reprints keep an identical QR.
-  verifyUrl   String?
-  voidedAt    DateTime?
-  voidReason  String?
+  verifyUrl  String?
+  voidedAt   DateTime?
+  voidReason String?
 
   createdById String @db.Uuid
   createdBy   User   @relation("CreatedBy", fields: [createdById], references: [id])
@@ -138,9 +138,9 @@ model Certificate {
   revisions    Certificate[] @relation("Revision")
 
   /// Set when this certificate is superseded by a newer published one.
-  supersededById String?       @unique @db.Uuid
-  supersededBy   Certificate?  @relation("Supersede", fields: [supersededById], references: [id])
-  supersedes     Certificate?  @relation("Supersede")
+  supersededById String?      @unique @db.Uuid
+  supersededBy   Certificate? @relation("Supersede", fields: [supersededById], references: [id])
+  supersedes     Certificate? @relation("Supersede")
 
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
@@ -169,4 +169,100 @@ model AuditLog {
   @@index([certificateId, createdAt])
   @@index([actorId])
   @@index([createdAt])
+}
+
+// ── Website catalogue (edited by admins under /admin/catalogue) ──────────────
+
+enum CategoryLayout {
+  /// Filterable grid of item cards (Pearls, Beads, Gold Jewellery…).
+  GRID
+  /// The Navaratna page: nine stones with planet and local name.
+  NAVARATNA
+}
+
+/// A home-page card and its own page at /<slug>.
+model CatalogueCategory {
+  id             String         @id @default(uuid()) @db.Uuid
+  /// URL path segment, fixed when the category is created so links keep working.
+  slug           String         @unique
+  name           String
+  /// Short text on the home page card.
+  blurb          String
+  /// Intro paragraph at the top of the category page. Falls back to blurb.
+  intro          String?
+  /// Home page card photo (3:2).
+  coverObjectKey String?
+  /// Optional larger photo at the top of the category page; falls back to the cover.
+  pageObjectKey  String?
+  /// Drawn icon shown when there is no cover photo (see CategoryIcon in src/lib/site.ts).
+  icon           Json?
+  layout         CategoryLayout @default(GRID)
+  position       Int            @default(0)
+  visible        Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  groups CatalogueGroup[]
+  items  CatalogueItem[]
+
+  @@index([position])
+}
+
+/// Filter button within a category (e.g. Basra, South Sea, Freshwater).
+model CatalogueGroup {
+  id             String            @id @default(uuid()) @db.Uuid
+  categoryId     String            @db.Uuid
+  category       CatalogueCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name           String
+  blurb          String?
+  /// Navaratna sections: the stone's local name (e.g. "Manikya") and planet (e.g. "Sun").
+  subtitle       String?
+  tag            String?
+  /// Card photo on a Navaratna-layout category page (3:2).
+  coverObjectKey String?
+  position       Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  items CatalogueItem[]
+
+  @@unique([categoryId, name])
+  @@index([categoryId, position])
+}
+
+model CatalogueItem {
+  id          String            @id @default(uuid()) @db.Uuid
+  categoryId  String            @db.Uuid
+  category    CatalogueCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  groupId     String?           @db.Uuid
+  group       CatalogueGroup?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  name        String
+  size        String?
+  shape       String?
+  form        String?
+  /// Empty = "Price on request".
+  price       String?
+  description String?
+  /// Extra label/value pairs: [{ "label": "Origin", "value": "Basra" }].
+  details     Json              @default("[]")
+  visible     Boolean           @default(true)
+  position    Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  photos CataloguePhoto[]
+
+  @@index([categoryId, position])
+  @@index([groupId])
+}
+
+model CataloguePhoto {
+  id        String        @id @default(uuid()) @db.Uuid
+  itemId    String        @db.Uuid
+  item      CatalogueItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  objectKey String        @unique
+  position  Int           @default(0)
+  createdAt DateTime      @default(now())
+
+  @@index([itemId, position])
 }

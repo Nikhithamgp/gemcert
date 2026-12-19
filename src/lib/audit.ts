@@ -17,6 +17,10 @@ export const AUDIT_ACTIONS = {
   USER_UPDATE: "user.update",
   PASSWORD_CHANGE: "user.password_change",
   EXPORT: "data.export",
+  CATALOGUE_CATEGORY: "catalogue.category",
+  CATALOGUE_GROUP: "catalogue.group",
+  CATALOGUE_ITEM: "catalogue.item",
+  CATALOGUE_PHOTO: "catalogue.photo",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

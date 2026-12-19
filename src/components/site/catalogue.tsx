@@ -1,36 +1,41 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
+
 import { useState } from "react";
-import { type CatalogueItem, whatsappLink } from "@/lib/site";
-import { BeadsIcon, Pearl } from "@/components/site/icons";
+import { type CategoryIcon, whatsappLink } from "@/lib/site";
+import type { PublicItem } from "@/lib/catalogue/queries";
+import { CategoryIconView, GemIcon } from "@/components/site/icons";
 
 const ALL = "All";
 
 /**
- * Browsable grid of stock pieces with type filters, used by /pearls and /beads.
- * `types` sets the filter order and the blurb shown for each; a type used by an
- * item but missing from `types` still gets a filter, after the listed ones.
+ * Browsable grid of stock pieces with group filters, used by every grid-layout
+ * category page. `types` (the category's groups) sets the filter order and the
+ * blurb shown for each; a filter appears only for groups with a visible item.
  */
 export function Catalogue({
   items,
   types = [],
-  noun,
+  categoryName,
   placeholder,
 }: {
-  items: CatalogueItem[];
+  items: PublicItem[];
   types?: { name: string; blurb: string }[];
-  /** Singular, lower case, e.g. "pearl"; used in the filter's accessible label. */
-  noun: string;
-  placeholder: "pearl" | "beads";
+  /** Shown as the card label for items without a group, and in the filter's accessible label. */
+  categoryName: string;
+  placeholder: CategoryIcon | null;
 }) {
   const [filter, setFilter] = useState(ALL);
 
   // Only offer filters for types that actually have pieces in stock.
   const names = [
-    ...types.map((t) => t.name).filter((n) => items.some((i) => i.type === n)),
-    ...items.map((i) => i.type).filter((n, k, all) => all.indexOf(n) === k && !types.some((t) => t.name === n)),
+    ...types.map((t) => t.name).filter((n) => items.some((i) => i.group === n)),
+    ...items
+      .map((i) => i.group)
+      .filter((n, k, all): n is string => !!n && all.indexOf(n) === k && !types.some((t) => t.name === n)),
   ];
-  const shown = filter === ALL ? items : items.filter((i) => i.type === filter);
+  const shown = filter === ALL ? items : items.filter((i) => i.group === filter);
   const blurb = types.find((t) => t.name === filter)?.blurb;
 
   if (items.length === 0) {
@@ -49,7 +54,7 @@ export function Catalogue({
     <div>
       {names.length > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div role="group" aria-label={`Filter by ${noun} type`} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={`Filter ${categoryName}`} className="flex flex-wrap gap-2">
             {[ALL, ...names].map((name) => {
               const on = name === filter;
               return (
@@ -79,28 +84,30 @@ export function Catalogue({
 
       <ul className="mt-7 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {shown.map((item, i) => (
-          <CatalogueCard key={`${item.type}-${item.name}-${i}`} item={item} eager={i < 4} placeholder={placeholder} />
+          <CatalogueCard key={item.id} item={item} label={item.group ?? categoryName} eager={i < 4} placeholder={placeholder} />
         ))}
       </ul>
     </div>
   );
 }
 
-function Placeholder({ kind }: { kind: "pearl" | "beads" }) {
-  return kind === "pearl" ? <Pearl className="h-12 w-12" /> : <BeadsIcon className="h-12 w-20" />;
+function Placeholder({ kind }: { kind: CategoryIcon | null }) {
+  return kind ? <CategoryIconView icon={kind} /> : <GemIcon color="#D6DADD" edge="#8B9398" className="h-12 w-14" />;
 }
 
 function CatalogueCard({
   item,
+  label,
   eager,
   placeholder,
 }: {
-  item: CatalogueItem;
+  item: PublicItem;
+  label: string;
   eager: boolean;
-  placeholder: "pearl" | "beads";
+  placeholder: CategoryIcon | null;
 }) {
   const [photo, setPhoto] = useState(0);
-  const images = item.images ?? [];
+  const images = item.images;
   const details = [item.size, item.shape, item.form].filter(Boolean).join(" · ");
 
   return (
@@ -140,10 +147,20 @@ function CatalogueCard({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
-        <p className="text-[11px] font-bold tracking-[0.2em] text-gold-ink uppercase">{item.type}</p>
+        <p className="text-[11px] font-bold tracking-[0.2em] text-gold-ink uppercase">{label}</p>
         <h2 className="font-display text-[20px] leading-tight text-brand-deep sm:text-[22px]">{item.name}</h2>
         {details && <p className="text-sm text-muted">{details}</p>}
-        <p className="mt-1 text-[15px] font-bold text-foreground">{item.price ?? "Price on request"}</p>
+        {item.details.length > 0 && (
+          <dl className="text-sm text-muted">
+            {item.details.map((d) => (
+              <div key={`${d.label}-${d.value}`}>
+                <dt className="inline font-semibold text-foreground">{d.label}:</dt> <dd className="inline">{d.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {item.description && <p className="text-sm leading-relaxed text-muted">{item.description}</p>}
+        <p className="mt-1 text-[15px] font-bold text-foreground">{item.price || "Price on request"}</p>
         <a
           href={whatsappLink(
             `Hello, I am interested in ${item.name}${details ? ` (${details})` : ""}. Please share photos and the price.`,

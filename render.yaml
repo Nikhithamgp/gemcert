@@ -8,7 +8,8 @@ services:
     region: singapore # pick the region closest to your customers
     # npm install, not npm ci: a lock file made on Windows omits Linux-only optional packages
     # (e.g. @emnapi/*), which makes npm ci refuse to run on Render.
-    buildCommand: npm install --no-audit --no-fund && npx prisma migrate deploy && npm run build
+    # catalogue:import copies the old built-in catalogue into the database once; later runs do nothing.
+    buildCommand: npm install --no-audit --no-fund && npx prisma migrate deploy && npm run catalogue:import && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true

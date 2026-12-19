@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { getLabSettings } from "@/lib/settings";
-import { CATEGORIES, NAVARATNA, SHOP, mapsEmbed, mapsLink, whatsappLink } from "@/lib/site";
+import { SHOP, mapsEmbed, mapsLink, whatsappLink } from "@/lib/site";
+import { navaratnaStrip, visibleCategories } from "@/lib/catalogue/queries";
 import { SiteFooter, SiteHeader } from "@/components/site/site-chrome";
 import { CategoryIconView, ChatIcon, GemIcon, ShieldCheckIcon } from "@/components/site/icons";
 import { LookupForm } from "@/components/public/lookup-form";
@@ -26,7 +27,7 @@ const TRUST = [
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const settings = await getLabSettings();
+  const [settings, categories, navaratna] = await Promise.all([getLabSettings(), visibleCategories(), navaratnaStrip()]);
   const example = `${settings.certificatePrefix}-${new Date().getFullYear()}-000123`;
 
   return (
@@ -95,44 +96,31 @@ export default async function HomePage() {
             <p className="eyebrow text-center">Our collection</p>
             <h2 className="font-display mt-3 mb-12 text-center text-[40px] text-brand-deep sm:text-5xl">Shop by category</h2>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">
-              {CATEGORIES.map((c) => {
-                const cardClass =
-                  "group flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-6 transition-shadow hover:shadow-md";
-                const body = (
-                  <>
-                    <span className="flex h-[170px] items-center justify-center overflow-hidden rounded bg-sand">
-                      {c.image ? (
-                        <img
-                          src={c.image}
-                          alt={c.name}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <CategoryIconView icon={c.icon} />
-                      )}
-                    </span>
-                    <h3 className="font-display mt-2.5 text-[28px] text-brand-deep">{c.name}</h3>
-                    <p className="text-[15px] leading-relaxed text-muted">{c.blurb}</p>
-                    <span className="mt-auto pt-2 text-sm font-bold text-brand group-hover:text-gold-ink">
-                      {c.href ? "View all types →" : "Enquire on WhatsApp →"}
-                    </span>
-                  </>
-                );
-                return c.href ? (
-                  <Link key={c.name} href={c.href} className={cardClass}>
-                    {body}
-                  </Link>
-                ) : (
-                  <a
-                    key={c.name}
-                    href={whatsappLink(`Hello, I am interested in ${c.name}. Please share what you have.`)}
-                    className={cardClass}
-                  >
-                    {body}
-                  </a>
-                );
-              })}
+              {categories.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/${c.slug}`}
+                  className="group flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-6 transition-shadow hover:shadow-md"
+                >
+                  <span className="flex h-[170px] items-center justify-center overflow-hidden rounded bg-sand">
+                    {c.cover ? (
+                      <img
+                        src={c.cover}
+                        alt={c.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : c.icon ? (
+                      <CategoryIconView icon={c.icon} />
+                    ) : (
+                      <GemIcon color="#D6DADD" edge="#8B9398" className="h-15 w-18" />
+                    )}
+                  </span>
+                  <h3 className="font-display mt-2.5 text-[28px] text-brand-deep">{c.name}</h3>
+                  <p className="text-[15px] leading-relaxed text-muted">{c.blurb}</p>
+                  <span className="mt-auto pt-2 text-sm font-bold text-brand group-hover:text-gold-ink">View all →</span>
+                </Link>
+              ))}
             </div>
             <p className="mt-8 text-center text-[15px] text-muted">
               We don&apos;t sell online. See the stones at the shop, or message us and we&apos;ll share photos and prices.
@@ -141,42 +129,46 @@ export default async function HomePage() {
         </section>
 
         {/* Navaratna */}
-        <section id="navaratna" className="scroll-mt-6 bg-sand px-4 py-22 sm:px-6">
-          <div className="mx-auto max-w-6xl">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-              <div className="min-w-0 flex-[1_1_520px]">
-                <p className="eyebrow">Navaratna</p>
-                <h2 className="font-display mt-3 mb-3 text-[40px] text-brand-deep sm:text-5xl">The nine sacred stones</h2>
-                <p className="max-w-xl leading-relaxed text-muted">
-                  Each stone is traditionally linked to one of the nine grahas. Buy individually or as a matched set for
-                  rings and pendants.
-                </p>
-              </div>
-              <Link
-                href="/navaratna"
-                className="rounded border border-brand px-5 py-3 font-bold text-brand hover:bg-brand hover:text-on-dark"
-              >
-                View all nine stones
-              </Link>
-            </div>
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9 lg:gap-3.5">
-              {NAVARATNA.map((s) => (
-                <li
-                  key={s.name}
-                  className="flex flex-col items-center gap-1.5 rounded-md border border-[#e5d9c4] bg-[#fffdf8] px-2.5 py-5 text-center"
+        {navaratna && navaratna.sections.length > 0 && (
+          <section id="navaratna" className="scroll-mt-6 bg-sand px-4 py-22 sm:px-6">
+            <div className="mx-auto max-w-6xl">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+                <div className="min-w-0 flex-[1_1_520px]">
+                  <p className="eyebrow">{navaratna.name}</p>
+                  <h2 className="font-display mt-3 mb-3 text-[40px] text-brand-deep sm:text-5xl">The nine sacred stones</h2>
+                  <p className="max-w-xl leading-relaxed text-muted">
+                    Each stone is traditionally linked to one of the nine grahas. Buy individually or as a matched set for
+                    rings and pendants.
+                  </p>
+                </div>
+                <Link
+                  href={`/${navaratna.slug}`}
+                  className="rounded border border-brand px-5 py-3 font-bold text-brand hover:bg-brand hover:text-on-dark"
                 >
-                  {s.image ? (
-                    <img src={s.image} alt={s.name} loading="lazy" className="h-18 w-18 rounded-md object-cover" />
-                  ) : (
-                    <GemIcon color={s.color} edge={s.edge} className="h-9 w-10" />
-                  )}
-                  <span className="mt-1.5 text-[15px] font-bold text-brand-deep">{s.name}</span>
-                  <span className="text-[13px] text-muted">{s.graha}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+                  View all the stones
+                </Link>
+              </div>
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9 lg:gap-3.5">
+                {navaratna.sections.map((s) => (
+                  <li key={s.id}>
+                    <Link
+                      href={`/${navaratna.slug}/${s.slug}`}
+                      className="flex h-full flex-col items-center gap-1.5 rounded-md border border-[#e5d9c4] bg-[#fffdf8] px-2.5 py-5 text-center hover:border-brand"
+                    >
+                      {s.thumb ? (
+                        <img src={s.thumb} alt={s.name} loading="lazy" className="h-18 w-18 rounded-md object-cover" />
+                      ) : (
+                        <GemIcon color="#D6DADD" edge="#8B9398" className="h-9 w-10" />
+                      )}
+                      <span className="mt-1.5 text-[15px] font-bold text-brand-deep">{s.name}</span>
+                      {s.tag && <span className="text-[13px] text-muted">{s.tag}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         {/* Trust */}
         <section className="px-4 py-24 sm:px-6">

@@ -126,7 +126,7 @@ describe("public certificate DTO", () => {
     expect(toPublicCertificate({ ...row, status: "SUPERSEDED" }, "GEM-2026-000002").supersededByNumber).toBe("GEM-2026-000002");
     const dto = toPublicCertificate(row);
     expect(dto.weightCt).toBe("1.23");
-    expect(dto.dimensions).toBe("6 × 5.1 mm");
+    expect(dto.dimensions).toBe("6.00 × 5.10 mm");
   });
 
   it("refuses to serialise drafts", () => {

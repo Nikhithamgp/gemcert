@@ -34,11 +34,16 @@ export type CertificateRow = {
 
 const str = (v: Stringish | null) => (v === null || v === undefined ? null : v.toString());
 
-/** Formats a decimal string for display, trimming trailing zeros: "2.450" -> "2.45". */
+/**
+ * Formats a decimal string for display with at least 2 decimals, keeping a third
+ * only when it is significant: "3" -> "3.00", "2.450" -> "2.45", "1.234" -> "1.234".
+ */
 export function displayDecimal(v: Stringish | null): string | null {
   const s = str(v);
   if (s === null) return null;
-  return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
+  const [int, frac = ""] = s.split(".");
+  const trimmed = frac.replace(/0+$/, "");
+  return `${int}.${trimmed.padEnd(2, "0")}`;
 }
 
 /** Editable data fields as plain strings — used for forms and audit snapshots. */

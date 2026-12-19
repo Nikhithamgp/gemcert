@@ -42,6 +42,12 @@ export type CategoryIcon =
   | { kind: "karungali" }
   | { kind: "gift" };
 
+// ── Original built-in catalogue ─────────────────────────────────────────────
+// The website no longer reads CATEGORIES, NAVARATNA, PEARL_* or BEAD_* below.
+// The catalogue now lives in the database and is edited at /admin/catalogue.
+// These lists are only read once, by scripts/import-catalogue.ts, to copy the
+// original content in; editing them here changes nothing on the website.
+
 /** `href` sends the card to its own page; without it the card opens a WhatsApp enquiry. */
 // `image`: optional photo path under /public (e.g. "/categories/pearls.jpg").
 // When set, the photo replaces the drawn icon on the home page card. Use a
@@ -102,6 +108,8 @@ export type CatalogueItem = {
   form?: string;
   price?: string;
   images?: string[];
+  /** Extra "Label: value" lines on the card, e.g. Origin, Ruling planet. */
+  details?: { label: string; value: string }[];
 };
 
 export const PEARL_ITEMS: CatalogueItem[] = [
@@ -303,4 +311,197 @@ export const BEAD_TYPES: { name: string; blurb: string }[] = [];
 // BEAD_ITEMS: one card each on /beads, same fields as PEARL_ITEMS. Photos go
 // under /public/beads: portrait 3:4, 900×1200, under ~250 KB. While the list is
 // empty the page shows a "Photos coming soon" note with a WhatsApp prompt.
-export const BEAD_ITEMS: CatalogueItem[] = [];
+export const BEAD_ITEMS: CatalogueItem[] = [
+  {
+    type: "Cubic Zirconia",
+    name: "Stylish Real Cubic Zirconia 5 Layer Necklace",
+    form: "5 layer necklace",
+    images: ["/beads/cz-5-layer-necklace-1.jpg", "/beads/cz-5-layer-necklace-2.jpg"],
+  },
+  {
+    type: "Strawberry Quartz",
+    name: "Natural Green Strawberry Quartz 2-Line Oval Tumble Beads Mala / Necklace with Adjustable Dori",
+    shape: "Oval tumble",
+    form: "2-line mala, adjustable dori",
+    images: ["/beads/green-strawberry-quartz-2-line-mala-1.jpg", "/beads/green-strawberry-quartz-2-line-mala-2.jpg"],
+  },
+  {
+    type: "Moonstone",
+    name: "Genuine Multicolor Moonstone Beads",
+    shape: "Tumble",
+    form: "3 strands",
+    images: ["/beads/multicolor-moonstone-beads-1.jpg"],
+  },
+  {
+    type: "Agate",
+    name: "Hand-Knotted Faceted Agate Oval Bead Necklace",
+    shape: "Faceted oval",
+    form: "Hand-knotted necklace",
+    images: ["/beads/faceted-agate-oval-necklace-1.jpg", "/beads/faceted-agate-oval-necklace-2.jpg"],
+  },
+  {
+    type: "Ruby",
+    name: "Natural Ruby 5-Layer Necklace",
+    shape: "Faceted rondelle",
+    form: "5 layer necklace",
+    images: ["/beads/natural-ruby-5-layer-necklace-1.jpg"],
+  },
+  {
+    type: "Ruby",
+    name: "5-Strand Natural Ruby Faceted Beads Mala",
+    shape: "Faceted rondelle",
+    form: "5-strand mala",
+    images: ["/beads/natural-ruby-5-strand-mala-1.jpg", "/beads/natural-ruby-5-strand-mala-2.jpg"],
+  },
+  {
+    type: "Crystal",
+    name: "Multi-Strand Sunset Ombre Crystal Necklace",
+    shape: "Faceted oval",
+    form: "Multi-strand necklace",
+    images: ["/beads/sunset-ombre-crystal-necklace-1.jpg"],
+  },
+  {
+    type: "Tourmaline",
+    name: "Multi-Color Tourmaline Carved Pumpkin Beads Strand",
+    shape: "Carved pumpkin",
+    form: "2 strands",
+    images: ["/beads/tourmaline-carved-pumpkin-strand-1.jpg", "/beads/tourmaline-carved-pumpkin-strand-2.jpg"],
+  },
+  {
+    type: "Ruby",
+    name: "Natural Ruby Carved Pumpkin Shape Gemstone Beads",
+    shape: "Carved pumpkin",
+    form: "2 strands",
+    images: ["/beads/ruby-carved-pumpkin-beads-1.jpg", "/beads/ruby-carved-pumpkin-beads-2.jpg"],
+  },
+  {
+    type: "Emerald",
+    name: "Natural Emerald Carved Pumpkin Shape Gemstone Beads",
+    shape: "Carved pumpkin",
+    form: "2 strands",
+    images: ["/beads/emerald-carved-pumpkin-beads-1.jpg", "/beads/emerald-carved-pumpkin-beads-2.jpg"],
+  },
+  {
+    type: "Glass",
+    name: "Magenta Glass Drop Beads Line – 16 Inch",
+    size: "16 inch",
+    shape: "Drop",
+    form: "Line",
+    images: ["/beads/magenta-glass-drop-beads-1.jpg"],
+  },
+  {
+    type: "Strawberry Quartz",
+    name: "Green Strawberry Quartz Smooth Oval Beads Strand (16 Inch)",
+    size: "16 inch",
+    shape: "Smooth oval",
+    form: "Strand",
+    images: ["/beads/green-strawberry-quartz-oval-strand-0.jpg", "/beads/green-strawberry-quartz-oval-strand-1.jpg"],
+  },
+  {
+    type: "Rose Quartz",
+    name: "Natural Pink Rose Quartz Oval Bead Mala",
+    shape: "Oval",
+    form: "Mala",
+    images: ["/beads/rose-quartz-oval-mala-1.jpg", "/beads/rose-quartz-oval-mala-2.jpg"],
+  },
+  {
+    type: "Tiger Eye",
+    name: "Natural Tiger Eye Stone Round Beads (6 mm & 8 mm)",
+    size: "6 mm, 8 mm",
+    shape: "Round, polished",
+    form: "Strand",
+    details: [
+      { label: "Stone", value: "Natural tiger eye, golden-brown with a silky shimmer" },
+      { label: "Sizes", value: "6 mm and 8 mm strands" },
+      { label: "Believed to", value: "Bring courage, confidence and focus" },
+      { label: "Make into", value: "Malas, bracelets or necklaces, strung to order" },
+    ],
+    images: ["/beads/tiger-eye-round-beads-1.jpg", "/beads/tiger-eye-round-beads-2.jpg"],
+  },
+  {
+    type: "Sunstone",
+    name: "Sunstone Round Beads Strand (6 mm)",
+    size: "6 mm",
+    shape: "Round, polished",
+    form: "Strand",
+    details: [
+      { label: "Look", value: "Warm copper-brown with golden sparkle" },
+      { label: "Believed to", value: "Bring warmth, positivity and good fortune" },
+      { label: "Make into", value: "Malas, bracelets or necklaces, strung to order" },
+    ],
+    images: ["/beads/sunstone-round-beads-6mm-1.jpg", "/beads/sunstone-round-beads-6mm-2.jpg"],
+  },
+];
+
+// Other japa malas shown on the Rudraksha page alongside the rudraksha mala.
+const SACRED_MALAS: CatalogueItem[] = [
+  {
+    type: "Spatika",
+    name: "Natural Spatika (Sphatik) Japa Mala – 108 Beads",
+    shape: "Faceted round",
+    form: "108-bead mala with tassels",
+    details: [
+      { label: "Beads", value: "108 natural spatika (clear quartz), faceted for sparkle" },
+      { label: "Use", value: "Japa (mantra chanting), meditation and daily wear" },
+      { label: "Significance", value: "Sacred to Lord Shiva and Goddess Lakshmi; worn for calm and clarity" },
+      { label: "Finish", value: "Two colourful wool tassels" },
+    ],
+    images: ["/rudraksha/spatika-mala-108-1.jpg", "/rudraksha/spatika-mala-108-2.jpg"],
+  },
+  {
+    type: "Tulasi",
+    name: "Natural Tulasi (Tulsi) Wood Mala with Carved Pendant",
+    shape: "Small cylinder",
+    form: "Double-strand mala with pendant",
+    details: [
+      { label: "Beads", value: "Natural tulasi wood, hand-turned, in two strands" },
+      { label: "Pendant", value: "Hand-carved tulasi wood" },
+      { label: "Significance", value: "Sacred to Lord Vishnu and Lord Krishna; worn for devotion and purity" },
+      { label: "Clasp", value: "Gold-tone screw clasp, easy to put on and take off" },
+    ],
+    images: ["/rudraksha/tulasi-mala-pendant-1.jpg"],
+  },
+];
+
+// RUDRAKSHA_ITEMS: one card each on /rudraksha, same fields as BEAD_ITEMS. Photos go
+// under /public/rudraksha: portrait 3:4, 900×1200, under ~250 KB.
+export const RUDRAKSHA_ITEMS: CatalogueItem[] = (
+  [
+    // mukhi, origin, deity, ruling planet, beej mantra: as printed on each pack and its MGL lab card
+    [2, "South", "Ardhanareeshwara", "Moon", "Om Namah"],
+    [3, "North India", "Agni", "Mars", "Om Kleem Namah"],
+    [4, "Nepal", "Brahma", "Mercury", "Om Hreem Namah"],
+    [5, "Nepal", "Kalaagni Rudra", "Jupiter", "Om Hreem Namah"],
+    [6, "Nepal", "Kartikeya", "Venus", "Om Hreem Hum Namah"],
+    [7, "Indonesia", "Mahalaxmi", "Saturn", "Om Hum Namah"],
+    [8, "Indonesia", "Ganesh", "Rahu", "Om Hum Namah"],
+    [9, "Indonesia", "Durga", "Ketu", "Om Hreem Hum Namah"],
+    [10, "Indonesia", "Vishnu", null, "Om Hreem Namah"],
+  ] as const
+).map(([mukhi, origin, deity, planet, mantra]) => ({
+  type: origin,
+  name: `${mukhi} Mukhi Rudraksha`,
+  form: "Single bead on red thread",
+  details: [
+    { label: "Origin", value: origin },
+    { label: "Deity", value: `Lord ${deity}` },
+    ...(planet ? [{ label: "Ruling planet", value: planet }] : []),
+    { label: "Beej mantra", value: mantra },
+  ],
+  images: [`/rudraksha/${mukhi}-mukhi-rudraksha.jpg`],
+}));
+
+RUDRAKSHA_ITEMS.push({
+  type: "Malas",
+  name: "Rudraksha Japa Mala (6 mm)",
+  size: "6 mm",
+  shape: "Round",
+  form: "Hand-knotted mala with tassel",
+  details: [
+    { label: "Beads", value: "Natural rudraksha, 6 mm, knotted between every bead" },
+    { label: "Use", value: "Japa (mantra chanting), meditation and daily wear" },
+    { label: "Finish", value: "Yellow thread with a guru bead and tassel" },
+    { label: "Bulk orders", value: "Available for poojas, temples and gifting" },
+  ],
+  images: ["/rudraksha/rudraksha-mala-6mm-1.jpg", "/rudraksha/rudraksha-mala-6mm-2.jpg"],
+}, ...SACRED_MALAS);

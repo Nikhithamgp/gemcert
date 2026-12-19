@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/certificates", label: "Certificates" },
     { href: "/admin/certificates/new", label: "New certificate" },
+    ...(can(user.role, "catalogue:manage") ? [{ href: "/admin/catalogue", label: "Catalogue" }] : []),
     ...(can(user.role, "settings:manage") ? [{ href: "/admin/settings", label: "Shop settings" }] : []),
     ...(can(user.role, "users:manage") ? [{ href: "/admin/users", label: "Staff users" }] : []),
   ];
